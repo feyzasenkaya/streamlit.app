@@ -33,6 +33,7 @@ def aggregate_data(df, freq):
             'VIEWS': 'sum',
             'WATCH_HOURS': 'sum',
             'NET_SUBSCRIBERS': 'sum',
+            'TOTAL_SUBSCRIBERS': 'last',
             'LIKES': 'sum',
             'COMMENTS': 'sum',
             'SHARES': 'sum',
@@ -43,6 +44,7 @@ def aggregate_data(df, freq):
             'VIEWS': 'sum',
             'WATCH_HOURS': 'sum',
             'NET_SUBSCRIBERS': 'sum',
+            'TOTAL_SUBSCRIBERS': 'last',
             'LIKES': 'sum',
             'COMMENTS': 'sum',
             'SHARES': 'sum',
@@ -107,7 +109,7 @@ def display_metric(col, title, value, df, column, color, time_frame):
 # Load data
 df = load_data()
 
-
+# Set up input widgets
 with st.sidebar:
     st.title("YouTube Channel Dashboard")
     st.header("⚙️ Settings")
@@ -140,10 +142,11 @@ metrics = [
     ("Total Subscribers", "NET_SUBSCRIBERS", '#29b5e8'),
     ("Total Views", "VIEWS", '#FF9F36'),
     ("Total Watch Hours", "WATCH_HOURS", '#D45B90'),
-    ("Total Likes", "LIKES", '#7D44CF')
+    ("Total Likes", "LIKES", "#7944CF"),
+    ("Total Comments", "COMMENTS","#44CFA1")
 ]
 
-cols = st.columns(4)
+cols = st.columns(5)
 for col, (title, column, color) in zip(cols, metrics):
     total_value = df[column].sum()
     display_metric(col, title, total_value, df_display, column, color, time_frame)
@@ -158,9 +161,19 @@ else:
     mask = (df_display.index >= pd.Timestamp(start_date)) & (df_display.index <= pd.Timestamp(end_date))
 df_filtered = df_display.loc[mask]
 
-cols = st.columns(4)
+cols = st.columns(5)
 for col, (title, column, color) in zip(cols, metrics):
     display_metric(col, title.split()[-1], df_filtered[column].sum(), df_filtered, column, color, time_frame)
+
+# Total Subscribers line chart for the selected duration
+st.subheader("Total Subscribers Over Time")
+if df_filtered.empty:
+    st.write("No data for selected period.")
+else:
+    chart_data = df_filtered[["TOTAL_SUBSCRIBERS"]].copy()
+    if time_frame == 'Quarterly':
+        chart_data.index = chart_data.index.astype(str)
+    st.line_chart(chart_data)
 
 # DataFrame display
 with st.expander('See DataFrame (Selected time frame)'):
